@@ -1,6 +1,10 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+# Boardly action entry point. Configured entirely through ENV (BOARDLY_TOKEN,
+# BOARDLY_CONFIG_PATH, BOARDLY_ONLY, BOARDLY_DRY_RUN), which action.yml maps
+# from the Action inputs. Exits 1 if any feature fails.
+
 $LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
 require "boardly"
 
