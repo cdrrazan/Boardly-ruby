@@ -3,13 +3,31 @@
 require "yaml"
 
 module Boardly
+  # Raised when the config file can't be read or parsed, or fails validation.
+  # Validation failures list every problem in one message.
   class ConfigError < StandardError; end
 
   # Loads, validates, and exposes the YAML config (mirrors the TS zod schema).
   # Access via readers; defaults match the TypeScript version.
   class Config
+    # @!attribute [r] project
+    #   @return [Hash{Symbol => Object}] `{ owner:, type: "org"|"user", number: }`
+    # @!attribute [r] fields
+    #   @return [Hash{Symbol => String, nil}] field names for status, iteration, priority, estimate, progress
+    # @!attribute [r] done_statuses
+    #   @return [Array<String>] statuses that count as done
+    # @!attribute [r] features
+    #   @return [Hash{Symbol => Hash, nil}] per-feature settings with defaults applied;
+    #     digest, standup and priority_sort are nil when absent
+    # @!attribute [r] notifications
+    #   @return [Hash{Symbol => Hash}, nil] `:slack` / `:email` channel settings
     attr_reader :project, :fields, :done_statuses, :features, :notifications
 
+    # Validates `raw` and applies defaults. Both snake_case and camelCase keys
+    # are accepted so configs are portable to the TypeScript edition.
+    #
+    # @param raw [Hash, nil] parsed YAML document
+    # @raise [ConfigError] listing every validation error found
     def initialize(raw)
       @errors = []
       data = deep_symbolize(raw || {})
@@ -27,6 +45,11 @@ module Boardly
     end
 
     # Reads and parses a config file from disk.
+    #
+    # @param path [String] path to the YAML config
+    # @return [Config]
+    # @raise [ConfigError] when the file is missing, is not valid YAML, or fails validation
+    # @raise [Psych::Exception] when the YAML uses aliases or non-basic types (not wrapped)
     def self.load_file(path)
       raw = File.read(path)
       new(YAML.safe_load(raw, permitted_classes: [], aliases: false))
