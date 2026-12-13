@@ -16,6 +16,7 @@ This repository is the **Ruby edition** of Boardly — the official Ruby port of
 | Email | **`mail`** gem | SMTP delivery for digests/standups/alerts |
 | Slack | **`Net::HTTP`** | Incoming Webhook POST |
 | Tests | **Minitest** | 43 unit tests against a fake client/channel |
+| Lint / format | **Standard Ruby** | `bundle exec standardrb`; development-only, never in the image |
 | Task runner | **Rake** | `rake test` |
 
 **Source layout** (in [`ruby/`](./ruby))
@@ -32,7 +33,7 @@ lib/
     util/                 # dates + field accessors
     audit.rb              # job-summary audit trail
 bin/boardly               # container entrypoint
-test/                     # Minitest specs + fake client/channel (27 tests)
+test/                     # Minitest specs + fake client/channel (43 tests)
 ```
 
 See [ARCHITECTURE.md](./docs/ARCHITECTURE.md) for how the pieces fit together.
@@ -49,7 +50,7 @@ See [ARCHITECTURE.md](./docs/ARCHITECTURE.md) for how the pieces fit together.
 
 ## 🔧 CI/CD & repo automation
 
-Repo automation is driven by **GitHub Actions**, run against the Ruby suite (`bundle exec rake test`) and the Docker image build.
+Repo automation is driven by **GitHub Actions**: Standard lint and the Ruby suite (`bundle exec rake test`), the Docker image build and boot check, and TypeScript-reference parity. **Dependabot** opens weekly grouped updates for Bundler, npm, the Docker base image and GitHub Actions.
 
 ## Principles
 
