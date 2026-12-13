@@ -12,9 +12,24 @@ module Boardly
     # becomes the active sprint, move each such card into a "Ready" status — but
     # only cards parked **before** the sprint started, so a card deliberately
     # moved back to Backlog mid-sprint is left alone.
+    #
+    # Driven by `features.sprint_start` (`sprintStart`): `from_statuses`
+    # (default `["Backlog"]`) and `to_status` (default `"Ready"`).
     module SprintStart
       module_function
 
+      # Promote parked cards in the active iteration to `to_status`.
+      #
+      # Returns early when there is no iteration or the first one has not
+      # started yet. Done items and cards with no recorded status change are
+      # skipped. Each promotion is recorded to the audit and skipped under
+      # dry-run.
+      #
+      # @param ctx [Boardly::RunContext] the shared run context
+      # @return [void]
+      # @raise [Boardly::ConfigError] if the iteration or status field is missing,
+      #   or `to_status` is not an option of the status field
+      # @raise [Boardly::GitHub::ApiError] if updating a card's status fails
       def run(ctx)
         cfg = ctx.cfg
         graph = ctx.graph

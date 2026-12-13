@@ -7,9 +7,21 @@ require_relative "post"
 module Boardly
   module Features
     # Daily standup: list what moved in the look-back window, grouped by assignee.
+    #
+    # Driven by `features.standup` (`enabled`, `since_hours` default 24,
+    # `post_to`). The report is delivered through {Post.report}.
     module Standup
       module_function
 
+      # Build the standup of items changed within `since_hours` and post it.
+      #
+      # An item's change time is its status update, falling back to the issue's
+      # then the item's `updated_at`. Logs and returns without posting when
+      # nothing moved.
+      #
+      # @param ctx [Boardly::RunContext] the shared run context
+      # @return [void]
+      # @raise [Boardly::GitHub::ApiError] if posting the report fails
       def run(ctx)
         cfg = ctx.cfg
         graph = ctx.graph
@@ -45,6 +57,11 @@ module Boardly
         Post.report(ctx, standup[:post_to], "standup", "Daily standup", sections.join("\n"))
       end
 
+      # Render one item as a Markdown list entry with its current status.
+      #
+      # @param item [Boardly::ProjectItem] the project item
+      # @param cfg [Boardly::Config] the loaded config, for the status field name
+      # @return [String] the list line; a placeholder for draft items
       def line_for(item, cfg)
         status = Util::Project.status_of(item, cfg) || "No status"
         c = item.content

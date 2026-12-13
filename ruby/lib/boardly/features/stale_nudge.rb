@@ -9,11 +9,29 @@ module Boardly
   module Features
     # Stale-card nudges: @-mention owners when a card sits in a status too long.
     # A hidden marker prevents re-nudging until the status changes.
+    #
+    # Driven by `features.stale_nudge` (`staleNudge`): `rules`, each with
+    # `status`, `days`, `notify` and an optional `message` template that may
+    # use `{status}`, `{days}`, `{number}` and `{title}`.
     module StaleNudge
       module_function
 
+      # Hidden HTML comment that tags a nudge for one status.
+      #
+      # @param status [String] the status name; lowercased in the marker
+      # @return [String] the marker comment
       def marker(status) = "<!-- boardly:stale-nudge:#{status.downcase} -->"
 
+      # Comment on, and broadcast, every card that has outstayed its status rule.
+      #
+      # A card is skipped when it was already nudged since its last status
+      # change. Each nudge is recorded to the audit before commenting; the
+      # comment is skipped under dry-run, while the notifier applies dry-run
+      # itself. Existing comments are still read under dry-run.
+      #
+      # @param ctx [Boardly::RunContext] the shared run context
+      # @return [void]
+      # @raise [Boardly::GitHub::ApiError] if listing or posting comments fails
       def run(ctx)
         cfg = ctx.cfg
         graph = ctx.graph
@@ -65,6 +83,14 @@ module Boardly
       # never nudges nobody:
       #   notify: reviewers
       #   notify: [reviewers, eng-manager]
+      #
+      # @param notify [String, Array<String>] a token or a list of tokens/logins
+      # @param assignees [Array<String>] the item's assignee logins
+      # @param reviewers [Array<String>] logins with pending review requests
+      # @return [String] space-separated, de-duplicated `@login` mentions;
+      #   empty when nobody resolves
+      # @example
+      #   resolve_mentions(%w[reviewers lead], ["ana"], [])  #=> "@ana @lead"
       def resolve_mentions(notify, assignees, reviewers = [])
         expand = lambda do |token|
           case token
@@ -78,6 +104,13 @@ module Boardly
         logins.map { |l| "@#{l.sub(/\A@/, "")}" }.uniq.join(" ")
       end
 
+      # Replace `{name}` placeholders in a message template.
+      #
+      # @param template [String] the message template
+      # @param vars [Hash{Symbol => Object}] placeholder values
+      # @return [String] the filled message; unknown placeholders are kept as-is
+      # @example
+      #   fill("In {status} for {days}d", status: "Review", days: 3)  #=> "In Review for 3d"
       def fill(template, vars)
         template.gsub(/\{(\w+)\}/) { vars.key?(Regexp.last_match(1).to_sym) ? vars[Regexp.last_match(1).to_sym].to_s : "{#{Regexp.last_match(1)}}" }
       end

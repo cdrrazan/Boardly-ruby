@@ -6,10 +6,29 @@ require_relative "../util/project"
 module Boardly
   module Features
     # Sub-issue Done-gating + parent roll-up.
+    #
+    # Driven by `features.sub_issue_gate` (`subIssueGate`): when a parent issue
+    # sits in one of `guard_statuses` (default `["Done"]`) with open sub-issues,
+    # `action: comment` (default) warns on the issue, while `action: revert`
+    # moves it back to `revert_status` and explains why. When a `progress`
+    # field is configured, each parent's completion percentage is rolled up
+    # into it.
     module SubIssueGate
+      # Hidden HTML comment tagging gate comments, used to avoid repeat warnings.
       GATE_MARKER = "<!-- boardly:sub-issue-gate -->"
       module_function
 
+      # Roll up sub-issue progress and gate parents with open sub-issues.
+      #
+      # Every mutation is recorded to the audit first and skipped under
+      # dry-run. In comment mode a parent is warned once per status change;
+      # revert mode does not de-duplicate because the revert leaves the guard.
+      #
+      # @param ctx [Boardly::RunContext] the shared run context
+      # @return [void]
+      # @raise [Boardly::ConfigError] if the status field is missing, or
+      #   `action: revert` has no valid `revert_status`
+      # @raise [Boardly::GitHub::ApiError] if a GitHub call fails
       def run(ctx)
         cfg = ctx.cfg
         graph = ctx.graph

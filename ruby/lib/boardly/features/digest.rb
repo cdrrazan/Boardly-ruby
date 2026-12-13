@@ -6,9 +6,22 @@ require_relative "post"
 module Boardly
   module Features
     # Sprint digest: summarize the most recently completed iteration.
+    #
+    # Driven by `features.digest` (`enabled`, `post_to`). Lists completed and
+    # carried-over items and, when an `estimate` field is configured, velocity
+    # against committed points. The report is delivered through {Post.report}.
     module Digest
       module_function
 
+      # Build the digest for the latest completed iteration and post it.
+      #
+      # Logs and returns without posting when there is no completed iteration
+      # or it holds no items.
+      #
+      # @param ctx [Boardly::RunContext] the shared run context
+      # @return [void]
+      # @raise [Boardly::ConfigError] if the configured iteration field is missing
+      # @raise [Boardly::GitHub::ApiError] if posting the report fails
       def run(ctx)
         cfg = ctx.cfg
         graph = ctx.graph
@@ -55,6 +68,10 @@ module Boardly
         Post.report(ctx, digest[:post_to], "digest", "Sprint digest — #{sprint.title}", lines.join("\n"))
       end
 
+      # Render one item as a Markdown list entry linking to its issue/PR.
+      #
+      # @param item [Boardly::ProjectItem] the project item
+      # @return [String] the list line; a placeholder for draft items
       def list_line(item)
         c = item.content
         return "- _(draft item)_" unless c
