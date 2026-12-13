@@ -10,6 +10,7 @@ module Boardly
       # Seconds per day, despite the name: the name is kept from the TS port
       # (where dates are milliseconds), but Ruby Time arithmetic is in seconds.
       MS_PER_DAY = 24 * 60 * 60
+
       module_function
 
       # Coerce a value to a Time.

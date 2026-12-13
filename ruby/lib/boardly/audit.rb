@@ -67,6 +67,6 @@ module Boardly
 
     private
 
-    def escape(text) = text.to_s.gsub("|", "\\|").gsub("\n", " ")
+    def escape(text) = text.to_s.gsub("|", "\\|").tr("\n", " ")
   end
 end

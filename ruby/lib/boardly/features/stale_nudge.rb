@@ -65,13 +65,13 @@ module Boardly
           body += "\n\n#{mentions}" unless mentions.empty?
 
           label = "##{content.number} #{content.title}"
-          ctx.audit.record("stale-nudge", "comment", label, %(in "#{status}" for #{age.floor}d#{mentions.empty? ? "" : ", pinged #{mentions}"}))
+          ctx.audit.record("stale-nudge", "comment", label, %(in "#{status}" for #{age.floor}d#{", pinged #{mentions}" unless mentions.empty?}))
           ctx.client.comment(content.repo_owner, content.repo_name, content.number, body) unless ctx.dry_run
 
           ctx.notifier.broadcast(Notify::Report.new(
             feature: "stale-nudge",
             title: "Stale card: #{label}",
-            markdown: "⏳ [##{content.number}](#{content.url}) **#{content.title}** has been in **#{status}** for #{age.floor} day(s)#{mentions.empty? ? "" : " — #{mentions}"}."
+            markdown: "⏳ [##{content.number}](#{content.url}) **#{content.title}** has been in **#{status}** for #{age.floor} day(s)#{" — #{mentions}" unless mentions.empty?}."
           ))
         end
       end

@@ -61,7 +61,7 @@ module Boardly
           next if !only.empty? && !(status && only.include?(status.downcase))
 
           label = item.content ? "##{item.content.number} #{item.content.title}" : item.id
-          ctx.audit.record("rollover", "move-iteration", label, "#{from.title} → #{to.title}#{status ? " (status: #{status})" : ""}")
+          ctx.audit.record("rollover", "move-iteration", label, "#{from.title} → #{to.title}#{" (status: #{status})" if status}")
           ctx.client.set_iteration(graph.id, item.id, field.id, to.id) unless ctx.dry_run
 
           # Draft items have no issue/PR, so there is nothing to label.

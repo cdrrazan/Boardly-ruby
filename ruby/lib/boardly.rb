@@ -92,7 +92,7 @@ module Boardly
     owner, repo = (env["GITHUB_REPOSITORY"] || "/").split("/", 2)
     ctx = RunContext.new(
       cfg: cfg, client: client, graph: graph, audit: audit, notifier: notifier,
-      dry_run: dry_run, now: Time.now.utc, run_repo: { owner: owner, repo: repo }
+      dry_run: dry_run, now: Time.now.utc, run_repo: {owner: owner, repo: repo}
     )
 
     selected = only.empty? ? RUNNERS.keys : [only]
@@ -104,7 +104,7 @@ module Boardly
       puts "::group::Feature: #{key}"
       begin
         RUNNERS[key].run(ctx)
-      rescue StandardError => e
+      rescue => e
         puts %(::error::Feature "#{key}" failed: #{e.message})
         failed = true
       ensure
@@ -114,7 +114,7 @@ module Boardly
 
     audit.flush(graph.title)
     write_output("actions-count", audit.count, env)
-    puts "Done. #{audit.count} action(s)#{dry_run ? " (dry-run)" : ""}."
+    puts "Done. #{audit.count} action(s)#{" (dry-run)" if dry_run}."
     exit(1) if failed
   end
 

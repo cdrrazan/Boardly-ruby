@@ -36,7 +36,7 @@ module Boardly
 
           begin
             ch.send(report)
-          rescue StandardError => e
+          rescue => e
             puts "::warning::Notification via #{ch.name} failed: #{e.message}"
           end
         end

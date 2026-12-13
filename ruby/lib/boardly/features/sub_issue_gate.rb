@@ -16,6 +16,7 @@ module Boardly
     module SubIssueGate
       # Hidden HTML comment tagging gate comments, used to avoid repeat warnings.
       GATE_MARKER = "<!-- boardly:sub-issue-gate -->"
+
       module_function
 
       # Roll up sub-issue progress and gate parents with open sub-issues.
@@ -71,7 +72,7 @@ module Boardly
             unless ctx.dry_run
               ctx.client.set_single_select(graph.id, item.id, status_field.id, revert_option_id)
               ctx.client.comment(content.repo_owner, content.repo_name, content.number,
-                                 %(#{GATE_MARKER}\nMoved back to **#{feature[:revert_status]}**: #{si.completed}/#{si.total} sub-issues are still open, so this can't be **#{status}** yet.))
+                %(#{GATE_MARKER}\nMoved back to **#{feature[:revert_status]}**: #{si.completed}/#{si.total} sub-issues are still open, so this can't be **#{status}** yet.))
             end
             next
           end
@@ -85,7 +86,7 @@ module Boardly
           next if ctx.dry_run
 
           ctx.client.comment(content.repo_owner, content.repo_name, content.number,
-                             %(#{GATE_MARKER}\n⚠️ This item is in **#{status}** but only #{si.completed}/#{si.total} sub-issues are complete. Close the remaining sub-issues before marking it done.))
+            %(#{GATE_MARKER}\n⚠️ This item is in **#{status}** but only #{si.completed}/#{si.total} sub-issues are complete. Close the remaining sub-issues before marking it done.))
         end
       end
     end

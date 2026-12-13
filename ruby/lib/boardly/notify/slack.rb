@@ -25,7 +25,9 @@ module Boardly
     #   Boardly::Notify.to_slack_mrkdwn("## Digest\n**3** items in [Sprint 4](https://github.com/x)")
     #   # => "*Digest*\n*3* items in <https://github.com/x|Sprint 4>"
     def self.to_slack_mrkdwn(md)
-      md.gsub(/^#{'#'}{1,6}\s+(.*)$/) { "*#{Regexp.last_match(1)}*" }
+      # The `#{'#'}` interpolation is deliberate: a bare `#{1,6}` would be read as
+      # Ruby interpolation, so the literal stays and the cops are silenced here.
+      md.gsub(/^#{'#'}{1,6}\s+(.*)$/) { "*#{Regexp.last_match(1)}*" } # standard:disable Lint/LiteralInInterpolation, Style/StringLiteralsInInterpolation
         .gsub(/\*\*(.+?)\*\*/) { "*#{Regexp.last_match(1)}*" }
         .gsub(/\[([^\]]+)\]\(([^)]+)\)/) { "<#{Regexp.last_match(2)}|#{Regexp.last_match(1)}>" }
     end
@@ -59,7 +61,7 @@ module Boardly
         uri = URI(@webhook_url)
         req = Net::HTTP::Post.new(uri)
         req["Content-Type"] = "application/json"
-        req.body = JSON.generate({ text: Boardly::Notify.to_slack_mrkdwn(report.markdown) })
+        req.body = JSON.generate({text: Boardly::Notify.to_slack_mrkdwn(report.markdown)})
         resp = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https") { |http| http.request(req) }
         raise "Slack webhook returned #{resp.code}" unless resp.is_a?(Net::HTTPSuccess)
       end

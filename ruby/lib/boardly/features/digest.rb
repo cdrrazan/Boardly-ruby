@@ -51,7 +51,7 @@ module Boardly
         lines = ["## 🏁 Sprint digest — #{sprint.title}", ""]
         lines << "- **Completed:** #{done.length} / #{items.length} items"
         lines << "- **Carried over:** #{carried.length} items"
-        lines << "- **Velocity:** #{velocity}#{committed ? " of #{committed} committed points" : ""}" unless velocity.nil?
+        lines << "- **Velocity:** #{velocity}#{" of #{committed} committed points" if committed}" unless velocity.nil?
         lines << ""
         unless carried.empty?
           lines << "### Carried over"

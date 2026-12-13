@@ -55,7 +55,7 @@ module Boardly
       # @param owner_type [String] "org" for an organization; anything else queries a user
       # @return [String] GraphQL query taking `$owner`, `$number` and `$cursor`
       def self.project_query(owner_type)
-        root = owner_type == "org" ? "organization" : "user"
+        root = (owner_type == "org") ? "organization" : "user"
         <<~GQL
           query($owner: String!, $number: Int!, $cursor: String) {
             #{root}(login: $owner) {

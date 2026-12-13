@@ -16,7 +16,7 @@ module Boardly
       def fields(nodes)
         (nodes || []).select { |n| n && n["id"] }.map do |n|
           field = ProjectField.new(id: n["id"], name: n["name"], data_type: n["dataType"] || "OTHER")
-          field.options = n["options"].map { |o| { id: o["id"], name: o["name"] } } if n["options"]
+          field.options = n["options"].map { |o| {id: o["id"], name: o["name"]} } if n["options"]
           if (cfg = n["configuration"])
             field.iterations = (cfg["iterations"] || []).map { |i| map_iteration(i) }
             # GitHub returns completed iterations oldest-first; expose most-recent-first.
@@ -110,7 +110,7 @@ module Boardly
 
         case r["__typename"]
         when "User" then r["login"]
-        when "Team" then r["slug"] && "#{r.dig('organization', 'login')}/#{r['slug']}".sub(%r{\A/}, "")
+        when "Team" then r["slug"] && "#{r.dig("organization", "login")}/#{r["slug"]}".sub(%r{\A/}, "")
         end
       end
     end

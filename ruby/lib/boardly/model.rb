@@ -39,7 +39,7 @@ module Boardly
   # Value of a single-select field on an item: the option's name and ID.
   SingleSelectValue = Struct.new(:name, :option_id, keyword_init: true)
   # Value of an iteration field on an item: the iteration's title and ID.
-  IterationValue    = Struct.new(:title, :iteration_id, keyword_init: true)
+  IterationValue = Struct.new(:title, :iteration_id, keyword_init: true)
 
   # One field's value on an item. Exactly one of
   # single_select/iteration/number/text/date is set.

@@ -47,10 +47,10 @@ module Boardly
         cfg = @config
         delivery = @delivery
         mail = Mail.new do
-          from    cfg[:from]
-          to      cfg[:to]
+          from cfg[:from]
+          to cfg[:to]
           subject report.title
-          body    report.markdown
+          body report.markdown
           delivery_method :smtp, delivery
         end
         mail.deliver!

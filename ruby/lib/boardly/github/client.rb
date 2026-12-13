@@ -18,7 +18,7 @@ module Boardly
     class Client
       API = "https://api.github.com"
       # Sub-issue fields (`subIssuesSummary`, `parent`) live behind a feature flag header.
-      SUB_ISSUE_HEADER = { "GraphQL-Features" => "sub_issues" }.freeze
+      SUB_ISSUE_HEADER = {"GraphQL-Features" => "sub_issues"}.freeze
 
       # @param token [String] GitHub token, sent as a Bearer credential
       def initialize(token)
@@ -39,17 +39,17 @@ module Boardly
         head = nil
 
         loop do
-          data = graphql(query, { owner: owner, number: number, cursor: cursor }, headers: SUB_ISSUE_HEADER)
-          root = type == "org" ? data.dig("organization", "projectV2") : data.dig("user", "projectV2")
+          data = graphql(query, {owner: owner, number: number, cursor: cursor}, headers: SUB_ISSUE_HEADER)
+          root = (type == "org") ? data.dig("organization", "projectV2") : data.dig("user", "projectV2")
           unless root
             raise ApiError, %(Project ##{number} not found for #{type} "#{owner}". Check project.owner/type/number and that the token can read it.)
           end
 
-          head ||= { id: root["id"], title: root["title"], fields: Normalize.fields(root.dig("fields", "nodes")) }
+          head ||= {id: root["id"], title: root["title"], fields: Normalize.fields(root.dig("fields", "nodes"))}
           (root.dig("items", "nodes") || []).each { |n| items << Normalize.item(n) }
 
           page = root.dig("items", "pageInfo")
-          cursor = page && page["hasNextPage"] ? page["endCursor"] : nil
+          cursor = (page && page["hasNextPage"]) ? page["endCursor"] : nil
           break unless cursor
         end
 
@@ -65,7 +65,7 @@ module Boardly
       # @return [Hash] GraphQL `data` payload
       # @raise [ApiError] on GraphQL errors
       def set_single_select(project_id, item_id, field_id, option_id)
-        graphql(Queries::SET_SINGLE_SELECT, { projectId: project_id, itemId: item_id, fieldId: field_id, optionId: option_id })
+        graphql(Queries::SET_SINGLE_SELECT, {projectId: project_id, itemId: item_id, fieldId: field_id, optionId: option_id})
       end
 
       # Set an iteration field on a project item.
@@ -77,7 +77,7 @@ module Boardly
       # @return [Hash] GraphQL `data` payload
       # @raise [ApiError] on GraphQL errors
       def set_iteration(project_id, item_id, field_id, iteration_id)
-        graphql(Queries::SET_ITERATION, { projectId: project_id, itemId: item_id, fieldId: field_id, iterationId: iteration_id })
+        graphql(Queries::SET_ITERATION, {projectId: project_id, itemId: item_id, fieldId: field_id, iterationId: iteration_id})
       end
 
       # Set a number field on a project item.
@@ -89,7 +89,7 @@ module Boardly
       # @return [Hash] GraphQL `data` payload
       # @raise [ApiError] on GraphQL errors
       def set_number(project_id, item_id, field_id, value)
-        graphql(Queries::SET_NUMBER, { projectId: project_id, itemId: item_id, fieldId: field_id, number: value })
+        graphql(Queries::SET_NUMBER, {projectId: project_id, itemId: item_id, fieldId: field_id, number: value})
       end
 
       # Move a project item to sit after another item in the default ordering.
@@ -100,7 +100,7 @@ module Boardly
       # @return [Hash] GraphQL `data` payload
       # @raise [ApiError] on GraphQL errors
       def set_position(project_id, item_id, after_id)
-        graphql(Queries::SET_POSITION, { projectId: project_id, itemId: item_id, afterId: after_id })
+        graphql(Queries::SET_POSITION, {projectId: project_id, itemId: item_id, afterId: after_id})
       end
 
       # Ensure a repo label exists, creating it with `color` (6-digit hex, no '#')
@@ -113,7 +113,7 @@ module Boardly
       # @return [Hash, nil] the created label, or nil when it already existed
       # @raise [ApiError] on any failure other than 422 (already exists)
       def ensure_label(owner, repo, name, color)
-        rest(:post, "/repos/#{owner}/#{repo}/labels", { name: name, color: color })
+        rest(:post, "/repos/#{owner}/#{repo}/labels", {name: name, color: color})
       rescue ApiError => e
         # 422 = label already exists; anything else is a real failure.
         raise unless e.message.include?("-> 422")
@@ -128,7 +128,7 @@ module Boardly
       # @return [Array<Hash>] all labels now on the issue
       # @raise [ApiError] on a non-2xx response
       def add_labels(owner, repo, issue_number, labels)
-        rest(:post, "/repos/#{owner}/#{repo}/issues/#{issue_number}/labels", { labels: labels })
+        rest(:post, "/repos/#{owner}/#{repo}/issues/#{issue_number}/labels", {labels: labels})
       end
 
       # Remove a single label from an issue/PR by exact name.
@@ -153,7 +153,7 @@ module Boardly
       # @return [Hash] the updated issue
       # @raise [ApiError] on a non-2xx response
       def add_assignees(owner, repo, issue_number, assignees)
-        rest(:post, "/repos/#{owner}/#{repo}/issues/#{issue_number}/assignees", { assignees: assignees })
+        rest(:post, "/repos/#{owner}/#{repo}/issues/#{issue_number}/assignees", {assignees: assignees})
       end
 
       # Post a comment on an issue/PR.
@@ -165,7 +165,7 @@ module Boardly
       # @return [Hash] the created comment
       # @raise [ApiError] on a non-2xx response
       def comment(owner, repo, issue_number, body)
-        rest(:post, "/repos/#{owner}/#{repo}/issues/#{issue_number}/comments", { body: body })
+        rest(:post, "/repos/#{owner}/#{repo}/issues/#{issue_number}/comments", {body: body})
       end
 
       # Returns [{ body:, created_at: }, ...] for de-duplicating nudges.
@@ -178,7 +178,7 @@ module Boardly
       # @raise [ApiError] on a non-2xx response
       def list_comments(owner, repo, issue_number)
         rest(:get, "/repos/#{owner}/#{repo}/issues/#{issue_number}/comments?per_page=100")
-          .map { |c| { body: c["body"].to_s, created_at: c["created_at"] } }
+          .map { |c| {body: c["body"].to_s, created_at: c["created_at"]} }
       end
 
       # Open a new issue.
@@ -191,13 +191,13 @@ module Boardly
       # @return [Integer] the new issue's number
       # @raise [ApiError] on a non-2xx response
       def create_issue(owner, repo, title, body, labels)
-        rest(:post, "/repos/#{owner}/#{repo}/issues", { title: title, body: body, labels: labels })["number"]
+        rest(:post, "/repos/#{owner}/#{repo}/issues", {title: title, body: body, labels: labels})["number"]
       end
 
       private
 
       def graphql(query, variables, headers: {})
-        resp = post_json("#{API}/graphql", { query: query, variables: variables }, headers)
+        resp = post_json("#{API}/graphql", {query: query, variables: variables}, headers)
         body = JSON.parse(resp.body)
         if body["errors"]
           raise ApiError, "GraphQL error: #{body["errors"].map { |e| e["message"] }.join("; ")}"

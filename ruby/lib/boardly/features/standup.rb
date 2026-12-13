@@ -41,13 +41,13 @@ module Boardly
 
         by_assignee = Hash.new { |h, k| h[k] = [] }
         moved.each do |item|
-          assignees = item.content && !item.content.assignees.empty? ? item.content.assignees : ["_unassigned_"]
+          assignees = (item.content && !item.content.assignees.empty?) ? item.content.assignees : ["_unassigned_"]
           assignees.each { |login| by_assignee[login] << item }
         end
 
         sections = ["## 🗓️ Standup — last #{window}h", "", "#{moved.length} item(s) moved.", ""]
         by_assignee.keys.sort.each do |login|
-          heading = login == "_unassigned_" ? "_Unassigned_" : "@#{login}"
+          heading = (login == "_unassigned_") ? "_Unassigned_" : "@#{login}"
           sections << "### #{heading}"
           by_assignee[login].each { |item| sections << line_for(item, cfg) }
           sections << ""
