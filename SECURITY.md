@@ -15,8 +15,8 @@ Boardly is released from the `v1` major tag. Security fixes are applied to the l
 
 Instead, use one of these private channels:
 
-1. **GitHub Security Advisories** — preferred. Go to the repo's **Security → Advisories → Report a vulnerability** ([privately report here](https://github.com/cdrrazan/Boardly/security/advisories/new)).
-2. **Email** — <cdrrazan@gmail.com> with the subject `SECURITY: Boardly`.
+1. **GitHub Security Advisories** — preferred. Go to the repo's **Security → Advisories → Report a vulnerability** ([privately report here](https://github.com/cdrrazan/Boardly-ruby/security/advisories/new)).
+2. **Email** — <github@rajan.dev> with the subject `SECURITY: Boardly (Ruby)`.
 
 Please include:
 
