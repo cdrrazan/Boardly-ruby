@@ -16,7 +16,8 @@ This repository is the **official Ruby port** of Boardly. It ships as a **Docker
 [![Made with Ruby](https://img.shields.io/badge/Ruby-3.x-CC342D?logo=ruby&logoColor=white)](https://www.ruby-lang.org/)
 [![Docker action](https://img.shields.io/badge/GitHub%20Action-Docker-2496ED?logo=docker&logoColor=white)](./Dockerfile)
 [![GitHub Projects v2](https://img.shields.io/badge/GitHub-Projects%20v2-181717?logo=github&logoColor=white)](https://docs.github.com/issues/planning-and-tracking-with-projects)
-[![Tests](https://img.shields.io/badge/tests-43%20passing-brightgreen.svg)](./ruby/test)
+[![CI](https://github.com/cdrrazan/Boardly-ruby/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/cdrrazan/Boardly-ruby/actions/workflows/ci.yml)
+[![Ruby Style Guide](https://img.shields.io/badge/code_style-standard-brightgreen.svg)](https://github.com/standardrb/standard)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-ff69b4.svg)](./CONTRIBUTING.md)
 [![Open Source](https://img.shields.io/badge/Open%20Source-%E2%9D%A4-red.svg)](./OPEN_SOURCE.md)
 
@@ -202,7 +203,7 @@ features:
         notify: assignees
 ```
 
-Full reference: [`ruby/project-automation.example.yml`](./ruby/project-automation.example.yml).
+Every key, type and default is in the [**Configuration reference**](./docs/CONFIGURATION.md). Annotated example: [`ruby/project-automation.example.yml`](./ruby/project-automation.example.yml).
 
 ## 📣 Notifications (Slack & email)
 
@@ -268,12 +269,16 @@ The Ruby port lives in [`ruby/`](./ruby) and is self-contained — see [`ruby/RE
 ```bash
 cd ruby && bundle install
 bundle exec rake test              # Minitest suite (43 tests), from ruby/
+bundle exec standardrb             # lint (Standard Ruby)
+bundle exec standardrb --fix       # safe autocorrect
 
 cd ..                              # the action image builds from the repo root,
 docker build -t boardly-ruby .     # where action.yml and the Dockerfile live
 ```
 
 **Built with:** Ruby 3.3 · standard library (HTTP/JSON/YAML) · `mail` gem (SMTP) · Minitest — see the full [**Tech Stack**](./TECH_STACK.md) and [**Architecture**](./docs/ARCHITECTURE.md).
+
+**Docs:** [Getting started](./docs/GETTING_STARTED.md) · [Configuration](./docs/CONFIGURATION.md) · [Architecture](./docs/ARCHITECTURE.md) · [Deployment & releases](./docs/DEPLOYMENT.md) · [Use cases](./docs/use-cases)
 
 ## 🗺️ Roadmap
 
