@@ -6,9 +6,22 @@ module Boardly
   module Features
     # Priority auto-sort: reorder items so higher-priority cards float to the top.
     # Note: manual order only shows on board views whose sort is set to "manual".
+    #
+    # Driven by `features.priority_sort` (`prioritySort`): `order` lists the
+    # priority values highest first, matched case-insensitively against the
+    # configured `priority` field.
     module PrioritySort
       module_function
 
+      # Reorder the project's items by priority rank.
+      #
+      # Does nothing when the items are already in order. Otherwise records a
+      # single audit entry and, unless dry-run, repositions every item in turn.
+      #
+      # @param ctx [Boardly::RunContext] the shared run context
+      # @return [void]
+      # @raise [Boardly::ConfigError] if the configured priority field is missing
+      # @raise [Boardly::GitHub::ApiError] if repositioning an item fails
       def run(ctx)
         cfg = ctx.cfg
         graph = ctx.graph

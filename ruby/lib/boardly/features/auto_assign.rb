@@ -9,9 +9,22 @@ module Boardly
     # still unassigned and carries a mapped label, assign the configured users.
     # A ticket matching no rule is left untouched; an already-assigned ticket is
     # never overridden. Pairs naturally with SprintStart.
+    #
+    # Driven by `features.auto_assign` (`autoAssign`): `rules` (list of
+    # `{label, assignees}`) and `only_statuses`; an empty `only_statuses`
+    # matches every status. Done items and draft cards are skipped.
     module AutoAssign
       module_function
 
+      # Assign the mapped users to every eligible, unassigned ticket.
+      #
+      # Each assignment is recorded to the audit first; the API call is skipped
+      # under dry-run. Labels match case-insensitively, and assignees from every
+      # matching rule are merged and de-duplicated.
+      #
+      # @param ctx [Boardly::RunContext] the shared run context
+      # @return [void]
+      # @raise [Boardly::GitHub::ApiError] if adding assignees fails
       def run(ctx)
         cfg = ctx.cfg
         graph = ctx.graph

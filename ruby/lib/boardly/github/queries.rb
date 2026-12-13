@@ -11,6 +11,8 @@ module Boardly
         ... on Team { slug organization { login } }
       GQL
 
+      # Selection set for one project item: its field values plus the Issue or
+      # PullRequest behind it (including pending reviewers).
       ITEM_FIELDS = <<~GQL
         id
         updatedAt
@@ -47,8 +49,13 @@ module Boardly
         }
       GQL
 
+      # Build the paged project query. Fetches up to 50 fields and 100 items per
+      # page; pass the previous page's `endCursor` as `$cursor` for the next.
+      #
+      # @param owner_type [String] "org" for an organization; anything else queries a user
+      # @return [String] GraphQL query taking `$owner`, `$number` and `$cursor`
       def self.project_query(owner_type)
-        root = owner_type == "org" ? "organization" : "user"
+        root = (owner_type == "org") ? "organization" : "user"
         <<~GQL
           query($owner: String!, $number: Int!, $cursor: String) {
             #{root}(login: $owner) {
@@ -79,24 +86,28 @@ module Boardly
         GQL
       end
 
+      # Set a single-select field value on an item.
       SET_SINGLE_SELECT = <<~GQL
         mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $optionId: String!) {
           updateProjectV2ItemFieldValue(input: { projectId: $projectId, itemId: $itemId, fieldId: $fieldId, value: { singleSelectOptionId: $optionId } }) { projectV2Item { id } }
         }
       GQL
 
+      # Set an iteration field value on an item.
       SET_ITERATION = <<~GQL
         mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $iterationId: String!) {
           updateProjectV2ItemFieldValue(input: { projectId: $projectId, itemId: $itemId, fieldId: $fieldId, value: { iterationId: $iterationId } }) { projectV2Item { id } }
         }
       GQL
 
+      # Set a number field value on an item.
       SET_NUMBER = <<~GQL
         mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $number: Float!) {
           updateProjectV2ItemFieldValue(input: { projectId: $projectId, itemId: $itemId, fieldId: $fieldId, value: { number: $number } }) { projectV2Item { id } }
         }
       GQL
 
+      # Move an item after `$afterId` (null moves it to the top).
       SET_POSITION = <<~GQL
         mutation($projectId: ID!, $itemId: ID!, $afterId: ID) {
           updateProjectV2ItemPosition(input: { projectId: $projectId, itemId: $itemId, afterId: $afterId }) { clientMutationId }

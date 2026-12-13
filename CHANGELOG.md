@@ -16,14 +16,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New `only:` values for the added features: `sprint-start`, `sprint-runway`, `auto-assign`.
 
 ### Changed
+- Conduct and security reports now go to `github@rajan.dev`, and SECURITY.md's private advisory link points at this repo instead of the TypeScript upstream.
 - **The Ruby action now ships from the repo root.** `action.yml` and the `Dockerfile` moved out of `ruby/`, so the documented `uses: cdrrazan/Boardly-ruby@v1` resolves to the Ruby container action. That reference previously resolved to the root *TypeScript* manifest — the parity reference, not the port this repo exists for. Ruby sources still live in `ruby/`; the image now builds from the repo root with `ruby/`-prefixed paths.
 
 ### Documentation
+- New [configuration reference](./docs/CONFIGURATION.md) and [deployment & release guide](./docs/DEPLOYMENT.md); the architecture diagram now shows every feature and the notifier.
 - Three new use-case recipes — [14 · Sprint start](./docs/use-cases/14-sprint-start.md), [15 · Auto-assign](./docs/use-cases/15-auto-assign.md), [16 · Sprint runway](./docs/use-cases/16-sprint-runway.md) — bringing the cookbook to 16.
 - A worked end-to-end sample under [`examples/`](./examples) — a full config plus the workflow that runs it, with Slack and email enabled.
 - Marketing site refreshed: eleven automations, the reviewer-aware nudge story, and an animated config walkthrough.
 
 ### Tooling
+- **Repo standards** — Standard Ruby as the linter (enforced in CI), YARD docs on every class, module and public method, Dependabot for Bundler/npm/Docker/Actions, `ruby/.ruby-version`, `.editorconfig`, `.gitattributes`, `CODEOWNERS` and `.env.example`.
 - **CI** — a `.github/` that runs the Minitest suite, builds *and boots* the action image, keeps the TypeScript reference in sync, gates pull requests behind an aggregate "PR ready to merge" check, lints PR titles, and moves the `v1` alias on release. Plus issue/PR templates and funding links.
 - Minitest suite grown to 43 tests, covering the new features and their dry-run paths.
 - **Dependency refresh** — `Gemfile.lock` picks up patch/minor updates to the `mail` gem's transitive deps (`net-smtp` 0.5.2, `net-protocol` 0.4.0, `net-imap` 0.6.8, `date` 3.6.0) and now records gem checksums.

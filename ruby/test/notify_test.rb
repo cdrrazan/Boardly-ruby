@@ -47,8 +47,8 @@ class NotifyTest < Minitest::Test
   end
 
   def test_build_creates_slack_only_when_env_present
-    cfg = make_config(notifications: { slack: { enabled: true, webhook_env: "HOOK" } })
+    cfg = make_config(notifications: {slack: {enabled: true, webhook_env: "HOOK"}})
     assert_equal 0, Boardly::Notify::Notifier.build(cfg, {}, false, Boardly::Audit.new(false)).channel_count
-    assert_equal 1, Boardly::Notify::Notifier.build(cfg, { "HOOK" => "https://hooks.slack" }, false, Boardly::Audit.new(false)).channel_count
+    assert_equal 1, Boardly::Notify::Notifier.build(cfg, {"HOOK" => "https://hooks.slack"}, false, Boardly::Audit.new(false)).channel_count
   end
 end

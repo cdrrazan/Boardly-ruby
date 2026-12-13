@@ -1,6 +1,23 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Project instructions for Claude Code. Follow everything here unless Rajan says otherwise in the session. Personal, uncommitted overrides go in `CLAUDE.local.md` (gitignored).
+
+*Standard sections come from `~/.claude/templates/CLAUDE.md`; the repo-specific sections below them are the source of truth for how Boardly works.*
+
+## Project
+
+- **Name:** Boardly (Ruby edition)
+- **What it is:** a config-driven GitHub Action that automates GitHub Projects (v2) boards (sprint rollover and start, auto-assign, runway warnings, stale nudges, sub-issue gating, digests, standups, priority sort, Slack/email notifications) for teams that plan in Projects.
+- **Repo:** `cdrrazan/Boardly-ruby` · **Visibility:** public
+- **Stack:** Ruby 3.3 (≥ 3.1 supported) · stdlib `net/http`/`json`/`yaml` · `mail` 2.9 · Minitest 5 · Standard Ruby 1.57 · Docker container action · TypeScript reference edition (Node 22, `ncc`) in `src/` + `dist/`
+- **Live / demo:** https://boardly-gh.pages.dev
+- **Author:** Rajan Bhattarai (@cdrrazan) · github@rajan.dev
+
+## Where planning lives
+
+- **Tickets:** GitHub issues on `cdrrazan/Boardly-ruby`; roadmap in `ROADMAP.md`, shared with the upstream `cdrrazan/Boardly`.
+
+Read freely, and follow links before acting. Creating, moving, completing or commenting needs Rajan's OK for that item.
 
 ## What this repo is
 
@@ -18,8 +35,10 @@ When a task says "Boardly" without qualification, assume **`ruby/`**.
 Ruby port (run from `ruby/`):
 
 ```bash
-bundle install                       # install deps (mail gem + dev: minitest, rake)
+bundle install                       # install deps (mail gem + dev: minitest, rake, standard)
 rake test                            # run all tests (minitest)
+bundle exec standardrb               # lint (Standard Ruby); CI fails on any offense
+bundle exec standardrb --fix         # safe autocorrect
 rake                                 # default task == test
 ruby -Ilib -Itest test/config_test.rb          # run a single test file
 ruby -Ilib -Itest test/config_test.rb -n /slack/   # single test by name pattern
@@ -31,7 +50,7 @@ Build the action image from the **repo root** (not `ruby/`) — that's where `ac
 docker build -t boardly-ruby .       # from the repo root
 ```
 
-There is **no lint/format tool wired up** and **no `.gemspec`** — this is a script-style app run via `bin/boardly`, not a published gem. Tests are **Minitest**, not RSpec (unusual for this owner — do not "fix" it to RSpec).
+Linting is **Standard Ruby** (`ruby/.standard.yml`, no custom rules beyond one scoped ignore), and there is **no `.gemspec`** — this is a script-style app run via `bin/boardly`, not a published gem. Tests are **Minitest**, not RSpec (unusual for this owner — do not "fix" it to RSpec).
 
 TypeScript original (run from repo root):
 
@@ -79,3 +98,52 @@ Run sequence in `Boardly.run`:
 - **Config parity with the TS edition is a hard requirement.** When changing config shape, defaults, or validation, mirror it in `src/` (or note the divergence) and keep dual snake/camel key support.
 - **GitHub Actions log conventions** are used for control flow output: `::group::`/`::endgroup::`, `::warning::`, `::error::`. Preserve them — CI relies on them.
 - Test doubles live in `ruby/test/test_helper.rb` (`FakeClient`, `FakeChannel`, `Builders`); write feature tests by building a `ctx` with these rather than hitting the network.
+
+## How to work in this repo
+
+1. **Test first, with Minitest.** This repo deliberately uses Minitest, not RSpec: write the failing test in `ruby/test/` first (build a `ctx` with `FakeClient` / `FakeChannel` / `Builders`), then the implementation, then refactor. No feature or bug fix lands without a test.
+2. **Before finishing any task:** `bundle exec rake test` and `bundle exec standardrb` pass from `ruby/`, `docker build -t boardly-ruby .` still works from the root if `ruby/lib`, `ruby/bin`, the `Gemfile` or the `Dockerfile` changed, and docs are updated (README, `docs/`, CHANGELOG `Unreleased`, `.env.example`) if behaviour, config or commands changed.
+3. **Commit only when Rajan asks** ("commit", "commit this"; an approved `/rsynk-dev-ship` plan counts), then in small, atomic commits. If Rajan says "don't commit", "I'll commit" or "review only", leave changes unstaged and hand back suggested commit messages instead. One concern per commit, using Conventional Commits:
+   `feat:` `fix:` `refactor:` `test:` `docs:` `style:` `chore:` `build:` `ci:` `perf:`. PR titles are linted for this format too (`pr-lint.yml`).
+4. **Branches:**
+   - **Base branch:** `develop` if it exists on origin, else `main` (currently `main`).
+     `BASE=$(git ls-remote --exit-code --heads origin develop >/dev/null 2>&1 && echo develop || echo main)`
+   - **Never commit directly to `develop` or `main`.** Always: create branch → commit → push → open a PR into `$BASE`. Only exception: Rajan explicitly says "commit to main".
+   - **Branch name:** `type/TICKET-desc`, or `type/desc` when there's no ticket.
+   - **Push and PRs need Rajan's OK.** Never force-push, never merge a PR.
+5. **Ask before:** adding a dependency, changing config shape/defaults, action inputs/outputs, `only:` feature keys or env var names (all public API), or any architectural change.
+6. **Lead with one recommendation** and its reason; Rajan confirms decisions that shape scope or structure.
+7. **Don't guess.** If context is missing, ask. Never invent URLs, credentials, version history or features in docs.
+
+## Code standards
+
+- **Naming:** `snake_case` methods/variables/files · `CamelCase` classes/modules · `SCREAMING_SNAKE_CASE` constants · predicates end in `?` · dangerous methods end in `!` · file paths match constants. User-facing feature keys are kebab-case (`sprint-start`).
+- **Dependencies:** stdlib first; the only runtime gem is `mail`. Anything new needs Rajan's OK, and dev-only gems go in the `development` group so the action image stays lean.
+- **YARD** on every class, module and public method: summary line, `@param`, `@return`, `@raise`, and `@example` for non-obvious APIs. Inline comments explain *why*, not *what*. No commented-out code. Update comments in the same commit as the code.
+- **Autocorrect caution:** Standard once "fixed" the `#{'#'}` in `Notify.to_slack_mrkdwn`'s regex into an interpolation. That line is now exempt; after any `--fix`, run the tests before committing.
+
+## Required repo files
+
+Keep these present and accurate: `README.md`, `LICENSE` (MIT), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md` (Keep a Changelog + SemVer, add to `Unreleased` as you go), `.github/` (`pull_request_template.md`, `ISSUE_TEMPLATE/`, `CODEOWNERS`, `FUNDING.yml`, `workflows/`, `dependabot.yml`), `.editorconfig`, `.gitignore`, `.gitattributes`, `ruby/.ruby-version` (keep in step with the `Dockerfile`'s `FROM`), `.env.example`, and `docs/` (`ARCHITECTURE.md`, `CONFIGURATION.md`, `DEPLOYMENT.md`, `GETTING_STARTED.md`, `use-cases/`).
+
+## Definition of done
+
+- [ ] Tests written first (Minitest) and passing
+- [ ] `standardrb` clean
+- [ ] Public classes/modules/methods documented (YARD)
+- [ ] README / `docs/` / `.env.example` updated if behaviour, config or commands changed
+- [ ] `CHANGELOG.md` `Unreleased` entry for user-facing changes
+- [ ] Config parity with the TypeScript edition checked (or the divergence noted)
+- [ ] Atomic Conventional Commits, no secrets committed
+- [ ] CI green (`PR ready to merge`)
+
+## Never
+
+- Commit secrets or `.env` files, or put a secret in the YAML config (config names env vars only)
+- Force-push, or commit directly to `develop` / `main` (unless Rajan explicitly says "commit to main")
+- Mix unrelated changes in one commit
+- Add dependencies without asking
+- Write placeholder images, fake badges, or invented docs content
+- Rename config keys, action inputs, feature keys or env vars without explicit approval
+- Convert the tests to RSpec
+- Start, stop or restart apps, servers, Docker containers or background processes unless asked

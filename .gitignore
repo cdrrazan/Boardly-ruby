@@ -6,3 +6,16 @@ npm-debug.log*
 # OS / editor cruft
 .DS_Store
 *.swp
+
+# Ruby edition (run from ruby/)
+ruby/.bundle/
+ruby/vendor/
+ruby/coverage/
+ruby/.yardoc/
+ruby/doc/
+
+# Local environment and personal overrides — never commit secrets
+.env
+.env.*
+!.env.example
+CLAUDE.local.md

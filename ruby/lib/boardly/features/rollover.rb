@@ -6,9 +6,24 @@ module Boardly
   module Features
     # Sprint rollover: when an iteration ends, move every item still in it and not
     # "done" into the next (current) iteration.
+    #
+    # Driven by `features.rollover`: `only_statuses` limits which statuses roll
+    # (empty means all), `add_sprint_label` / `sprint_label_color` tag rolled
+    # issues with the target iteration's title, and `remove_labels` strips
+    # stale labels from them.
     module Rollover
       module_function
 
+      # Roll unfinished items from the latest completed iteration into the next.
+      #
+      # Every move and label change is recorded to the audit before the API
+      # call, and the calls are skipped under dry-run. Warns and returns when
+      # no next iteration exists.
+      #
+      # @param ctx [Boardly::RunContext] the shared run context
+      # @return [void]
+      # @raise [Boardly::ConfigError] if the configured iteration field is missing
+      # @raise [Boardly::GitHub::ApiError] if moving or labelling an item fails
       def run(ctx)
         cfg = ctx.cfg
         graph = ctx.graph
@@ -46,7 +61,7 @@ module Boardly
           next if !only.empty? && !(status && only.include?(status.downcase))
 
           label = item.content ? "##{item.content.number} #{item.content.title}" : item.id
-          ctx.audit.record("rollover", "move-iteration", label, "#{from.title} → #{to.title}#{status ? " (status: #{status})" : ""}")
+          ctx.audit.record("rollover", "move-iteration", label, "#{from.title} → #{to.title}#{" (status: #{status})" if status}")
           ctx.client.set_iteration(graph.id, item.id, field.id, to.id) unless ctx.dry_run
 
           # Draft items have no issue/PR, so there is nothing to label.

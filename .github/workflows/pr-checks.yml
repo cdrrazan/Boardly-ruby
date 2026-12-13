@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   ruby:
-    name: Ruby · Minitest
+    name: Ruby · Lint · Minitest
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -28,9 +28,12 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3"
+          # Reads ruby/.ruby-version, which tracks the action image's base Ruby.
           bundler-cache: true
           working-directory: ruby
+
+      - name: Lint
+        run: bundle exec standardrb
 
       - name: Test
         run: bundle exec rake test

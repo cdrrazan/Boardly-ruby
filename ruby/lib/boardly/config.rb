@@ -3,13 +3,31 @@
 require "yaml"
 
 module Boardly
+  # Raised when the config file can't be read or parsed, or fails validation.
+  # Validation failures list every problem in one message.
   class ConfigError < StandardError; end
 
   # Loads, validates, and exposes the YAML config (mirrors the TS zod schema).
   # Access via readers; defaults match the TypeScript version.
   class Config
+    # @!attribute [r] project
+    #   @return [Hash{Symbol => Object}] `{ owner:, type: "org"|"user", number: }`
+    # @!attribute [r] fields
+    #   @return [Hash{Symbol => String, nil}] field names for status, iteration, priority, estimate, progress
+    # @!attribute [r] done_statuses
+    #   @return [Array<String>] statuses that count as done
+    # @!attribute [r] features
+    #   @return [Hash{Symbol => Hash, nil}] per-feature settings with defaults applied;
+    #     digest, standup and priority_sort are nil when absent
+    # @!attribute [r] notifications
+    #   @return [Hash{Symbol => Hash}, nil] `:slack` / `:email` channel settings
     attr_reader :project, :fields, :done_statuses, :features, :notifications
 
+    # Validates `raw` and applies defaults. Both snake_case and camelCase keys
+    # are accepted so configs are portable to the TypeScript edition.
+    #
+    # @param raw [Hash, nil] parsed YAML document
+    # @raise [ConfigError] listing every validation error found
     def initialize(raw)
       @errors = []
       data = deep_symbolize(raw || {})
@@ -27,6 +45,11 @@ module Boardly
     end
 
     # Reads and parses a config file from disk.
+    #
+    # @param path [String] path to the YAML config
+    # @return [Config]
+    # @raise [ConfigError] when the file is missing, is not valid YAML, or fails validation
+    # @raise [Psych::Exception] when the YAML uses aliases or non-basic types (not wrapped)
     def self.load_file(path)
       raw = File.read(path)
       new(YAML.safe_load(raw, permitted_classes: [], aliases: false))
@@ -41,13 +64,13 @@ module Boardly
     def validate_project(p)
       unless p.is_a?(Hash)
         @errors << "project: is required"
-        return { owner: nil, type: "org", number: nil }
+        return {owner: nil, type: "org", number: nil}
       end
       @errors << "project.owner: is required" if blank?(p[:owner])
       @errors << "project.number: must be a positive integer" unless p[:number].is_a?(Integer) && p[:number].positive?
       type = p[:type] || "org"
       @errors << %(project.type: must be "org" or "user") unless %w[org user].include?(type.to_s)
-      { owner: p[:owner], type: type.to_s, number: p[:number] }
+      {owner: p[:owner], type: type.to_s, number: p[:number]}
     end
 
     def validate_features(f)
@@ -88,11 +111,11 @@ module Boardly
         # Bare tokens "assignees"/"reviewers" pass through; anything else is a list
         # (which may itself mix those tokens with explicit logins).
         notify = if %w[assignees reviewers].include?(notify)
-                   notify
-                 else
-                   array_of_strings(notify, default: [], path: "staleNudge.rules[#{i}].notify")
-                 end
-        { status: r[:status], days: r[:days], notify: notify, message: r[:message] }
+          notify
+        else
+          array_of_strings(notify, default: [], path: "staleNudge.rules[#{i}].notify")
+        end
+        {status: r[:status], days: r[:days], notify: notify, message: r[:message]}
       end
     end
 
@@ -109,7 +132,7 @@ module Boardly
         @errors << "autoAssign.rules[#{i}].label: is required" if blank?(r[:label])
         assignees = array_of_strings(r[:assignees], default: [], path: "autoAssign.rules[#{i}].assignees")
         @errors << "autoAssign.rules[#{i}].assignees: needs at least one user" if assignees.empty?
-        { label: r[:label], assignees: assignees }
+        {label: r[:label], assignees: assignees}
       end
     end
 
@@ -126,21 +149,21 @@ module Boardly
 
     def validate_post_feature(d, name)
       return nil if d.nil?
-      { enabled: truthy(d[:enabled]), post_to: validate_post_to(d[:post_to] || d[:postTo], name) }
+      {enabled: truthy(d[:enabled]), post_to: validate_post_to(d[:post_to] || d[:postTo], name)}
     end
 
     def validate_standup(s)
       return nil if s.nil?
       hours = s[:since_hours] || s[:sinceHours] || 24
       @errors << "standup.sinceHours: must be > 0" unless numeric_positive?(hours)
-      { enabled: truthy(s[:enabled]), since_hours: hours, post_to: validate_post_to(s[:post_to] || s[:postTo], "standup") }
+      {enabled: truthy(s[:enabled]), since_hours: hours, post_to: validate_post_to(s[:post_to] || s[:postTo], "standup")}
     end
 
     def validate_priority(p)
       return nil if p.nil?
       order = array_of_strings(p[:order], default: [], path: "prioritySort.order")
       @errors << "prioritySort.order: needs at least one value" if order.empty?
-      { enabled: truthy(p[:enabled]), order: order }
+      {enabled: truthy(p[:enabled]), order: order}
     end
 
     def validate_post_to(pt, feature)
@@ -150,14 +173,14 @@ module Boardly
       if issue.nil? && blank?(title)
         @errors << "#{feature}.postTo: requires either `issue` or `createIssueTitle`"
       end
-      { issue: issue, create_issue_title: title, labels: array_of_strings(pt[:labels], default: [], path: "#{feature}.postTo.labels") }
+      {issue: issue, create_issue_title: title, labels: array_of_strings(pt[:labels], default: [], path: "#{feature}.postTo.labels")}
     end
 
     def validate_notifications(n)
       return nil if n.nil?
       out = {}
       if n[:slack]
-        out[:slack] = { enabled: truthy(n.dig(:slack, :enabled)), webhook_env: n.dig(:slack, :webhook_env) || n.dig(:slack, :webhookEnv) || "SLACK_WEBHOOK_URL" }
+        out[:slack] = {enabled: truthy(n.dig(:slack, :enabled)), webhook_env: n.dig(:slack, :webhook_env) || n.dig(:slack, :webhookEnv) || "SLACK_WEBHOOK_URL"}
       end
       if (e = n[:email])
         @errors << "notifications.email.host: is required" if blank?(e[:host])
@@ -177,7 +200,7 @@ module Boardly
     # -- helpers --
 
     def with_defaults(hash, defaults)
-      h = (hash || {})
+      h = hash || {}
       defaults.each_with_object({}) { |(k, v), acc| acc[k] = h.fetch(k, v) }
     end
 

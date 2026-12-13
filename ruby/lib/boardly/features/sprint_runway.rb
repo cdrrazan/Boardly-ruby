@@ -13,9 +13,20 @@ module Boardly
     # feature is read-only: it counts how many iterations start in the future and
     # warns (job summary + Action annotation) when that runway drops below
     # `min_future`, so someone adds the next sprint before the board runs dry.
+    #
+    # Driven by `features.sprint_runway` (`sprintRunway`): `min_future`,
+    # default 1.
     module SprintRunway
       module_function
 
+      # Warn when fewer than `min_future` iterations start after `ctx.now`.
+      #
+      # Records a `warn-runway` audit entry and emits a `::warning::`
+      # annotation; never mutates the project, so dry-run makes no difference.
+      #
+      # @param ctx [Boardly::RunContext] the shared run context
+      # @return [void]
+      # @raise [Boardly::ConfigError] if the configured iteration field is missing
       def run(ctx)
         field = Util::Project.require_field(ctx.graph, ctx.cfg.fields[:iteration], "sprintRunway")
         min_future = ctx.cfg.features[:sprint_runway][:min_future]
