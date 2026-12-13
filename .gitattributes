@@ -1,0 +1,12 @@
+# Normalize line endings to LF in the repository.
+* text=auto eol=lf
+
+# The TypeScript reference action is bundled by `npm run build` (ncc) and committed.
+dist/** linguist-generated=true
+package-lock.json linguist-generated=true
+ruby/Gemfile.lock linguist-generated=true
+
+# Images and icons are binary-safe.
+*.png binary
+*.jpg binary
+*.ico binary
