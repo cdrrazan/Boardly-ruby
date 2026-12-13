@@ -1,3 +1,9 @@
 # Standard Ruby config: https://github.com/standardrb/standard
 # Lint against the oldest Ruby the Gemfile supports, so nothing newer slips in.
 ruby_version: 3.1
+
+ignore:
+  # Three features name a local `it` (the item being processed). Renaming it is
+  # a code change beyond lint autocorrect; tracked as a follow-up instead.
+  - "lib/boardly/features/{rollover,sprint_runway,sprint_start}.rb":
+      - Style/ItAssignment
