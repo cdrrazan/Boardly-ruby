@@ -18,6 +18,8 @@ require_relative "boardly/features/priority_sort"
 
 # Boardly — config-driven automation for GitHub Projects (v2), Ruby edition.
 module Boardly
+  # Feature runners keyed by the name the `only` input accepts. Hash order is
+  # execution order when every enabled feature runs.
   RUNNERS = {
     "rollover" => Features::Rollover,
     "sprint-start" => Features::SprintStart,
@@ -31,6 +33,13 @@ module Boardly
   }.freeze
 
   # Whether a feature is turned on in config.
+  #
+  # digest, standup and priority-sort are optional sections that validate to
+  # nil when absent, hence the nil guards on those branches.
+  #
+  # @param cfg [Config] validated config
+  # @param key [String] a {RUNNERS} key, e.g. "rollover"
+  # @return [Boolean, nil] true when enabled; nil for an unknown key
   def self.enabled?(cfg, key)
     case key
     when "rollover" then cfg.features[:rollover][:enabled]
@@ -47,6 +56,15 @@ module Boardly
 
   # Entry point: read inputs (from env), load + validate config, fetch the project
   # once, then run either the single feature named by `only` or every enabled one.
+  # A feature that raises is logged as `::error::` and the others still run; the
+  # process then exits 1 after the job summary is written.
+  #
+  # @param env [Hash{String => String}] input source (BOARDLY_*, GITHUB_*); defaults to ENV
+  # @return [void]
+  # @raise [RuntimeError] when BOARDLY_TOKEN is blank or BOARDLY_ONLY names an unknown feature
+  # @raise [ConfigError] when the config file is missing, not valid YAML, or invalid
+  # @raise [GitHub::ApiError] when the project cannot be fetched
+  # @raise [SystemExit] with status 1 when any feature failed
   def self.run(env: ENV)
     token = (env["BOARDLY_TOKEN"] || "").strip
     raise "token input is required" if token.empty?
@@ -100,6 +118,12 @@ module Boardly
     exit(1) if failed
   end
 
+  # Appends `name=value` to the Actions step-output file; a no-op outside Actions.
+  #
+  # @param name [String] output name
+  # @param value [#to_s] output value
+  # @param env [Hash{String => String}] env holding GITHUB_OUTPUT
+  # @return [void]
   def self.write_output(name, value, env)
     out = env["GITHUB_OUTPUT"]
     File.write(out, "#{name}=#{value}\n", mode: "a") if out && !out.empty?
