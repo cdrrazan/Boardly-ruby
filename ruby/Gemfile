@@ -10,4 +10,6 @@ gem "mail", "~> 2.8"
 group :development do
   gem "minitest", "~> 5.0"
   gem "rake", "~> 13.0"
+  # Linter + formatter (RuboCop with a fixed, zero-config rule set).
+  gem "standard", "~> 1.57"
 end
