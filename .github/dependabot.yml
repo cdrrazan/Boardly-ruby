@@ -1,0 +1,42 @@
+# Weekly dependency updates. Minor and patch bumps are grouped into one PR per
+# ecosystem; majors arrive individually so they can be reviewed on their own.
+version: 2
+updates:
+  # Ruby edition (the shipped action).
+  - package-ecosystem: bundler
+    directory: /ruby
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      bundler-minor-patch:
+        update-types: [minor, patch]
+
+  # TypeScript reference edition. Rebuild dist/ (`npm run build`) on these PRs.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  # Base image of the action container.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      docker-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
